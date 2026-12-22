@@ -1,96 +1,94 @@
-# Ex.No: 02 LINEAR AND POLYNOMIAL TREND ESTIMATION
-Date:
+# Ex.No: 1B                     CONVERSION OF NON STATIONARY TO STATIONARY DATA
+# Date: 22/04/2026
+
 ### AIM:
-To Implement Linear and Polynomial Trend Estiamtion Using Python.
-
+To perform regular differncing,seasonal adjustment and log transformatio on international airline passenger data
 ### ALGORITHM:
-Import necessary libraries (NumPy, Matplotlib)
-
-Load the dataset
-
-Calculate the linear trend values using least square method
-
-Calculate the polynomial trend values using least square method
-
-End the program
+1. Import the required packages like pandas and numpy
+2. Read the data using the pandas
+3. Perform the data preprocessing if needed and apply regular differncing,seasonal adjustment,log transformation.
+4. Plot the data according to need, before and after regular differncing,seasonal adjustment,log transformation.
+5. Display the overall results.
+   
 ### PROGRAM:
 ```
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 
-df = pd.read_csv('World-Stock-Prices-Dataset.csv')
+data = pd.read_csv('Air_Traffic_Passenger_Statistics.csv')
 
-df.columns = df.columns.str.strip().str.lower()
+print(data.head())
 
-df['date'] = pd.to_datetime(df['date'], errors='coerce', utc=True)
-df = df.dropna(subset=['date'])
+data['Activity Period'] = pd.to_datetime(data['Activity Period'], errors='coerce')
 
-if 'ticker' in df.columns:
-    df = df[df['ticker'].str.lower() == 'aapl'].copy()
+data = data.sort_values('Activity Period')
 
+data.set_index('Activity Period', inplace=True)
 
-df = df.sort_values('date')
-df = df.set_index('date')
+series = data['Passenger Count']
 
+plt.figure(figsize=(10,4))
+plt.plot(series, label='Original Data')
+plt.title('Original Time Series')
+plt.legend()
+plt.show()
 
-df_close = df[['close']].groupby(level=0).mean()
-resampled_data = df_close.resample('A').mean()
+# ===============================
+# REGULAR DIFFERENCING
+# ===============================
+diff_series = series.diff().dropna()
 
+plt.figure(figsize=(10,4))
+plt.plot(diff_series, label='Regular Differencing')
+plt.title('After Regular Differencing')
+plt.legend()
+plt.show()
 
-resampled_data.index = resampled_data.index.year
-resampled_data.reset_index(inplace=True)
-resampled_data.rename(columns={'date': 'Year'}, inplace=True)
+# ===============================
+# SEASONAL ADJUSTMENT
+# ===============================
+# Assuming monthly seasonality (lag = 12)
+seasonal_diff = series.diff(12).dropna()
 
+plt.figure(figsize=(10,4))
+plt.plot(seasonal_diff, label='Seasonal Differencing (lag=12)')
+plt.title('After Seasonal Adjustment')
+plt.legend()
+plt.show()
 
-years = resampled_data['Year'].tolist()
-price = resampled_data['close'].tolist()
+# ===============================
+# LOG TRANSFORMATION
+# ===============================
+log_series = np.log(series)
 
-X = [i - years[len(years)//2] for i in years]
-n = len(X)
+plt.figure(figsize=(10,4))
+plt.plot(log_series, label='Log Transformation')
+plt.title('After Log Transformation')
+plt.legend()
+plt.show()
 
-if n < 2:
-    print("Not enough data for trend analysis")
-else:
-    x2 = [i**2 for i in X]
-    xy = [i*j for i, j in zip(X, price)]
-
-    b = (n*sum(xy) - sum(price)*sum(X)) / (n*sum(x2) - (sum(X)**2))
-    a = (sum(price) - b*sum(X)) / n
-
-    linear_trend = [a + b*X[i] for i in range(n)]
-
-  
-    coeffs = np.polyfit(X, price, 2)   # avoids singular matrix error
-    a_poly, b_poly, c_poly = coeffs
-
-    poly_trend = [a_poly*(X[i]**2) + b_poly*X[i] + c_poly for i in range(n)]
-
-  
-    print(f"Linear Trend: y = {a:.2f} + {b:.2f}x")
-    print(f"Polynomial Trend: y = {a_poly:.2f}x² + {b_poly:.2f}x + {c_poly:.2f}")
-
-    resampled_data['Linear Trend'] = linear_trend
-    resampled_data['Polynomial Trend'] = poly_trend
-
-    resampled_data.set_index('Year', inplace=True)
-
-  
-    resampled_data['close'].plot(marker='o', label='Actual Close Price')
-    resampled_data['Linear Trend'].plot(linestyle='--', label='Linear Trend')
-    resampled_data['Polynomial Trend'].plot(marker='o', label='Polynomial Trend')
-
-    plt.title('Stock Price Trend Analysis (AAPL)')
-    plt.xlabel('Year')
-    plt.ylabel('Price')
-    plt.legend()
-    plt.grid(True)
-
-    plt.show()
 ```
-## OUTPUT
-<img width="807" height="622" alt="image" src="https://github.com/user-attachments/assets/3331e406-a983-4f6d-b2c4-5abbb8337d38" />
+
+### OUTPUT:
+
+#### ORIGINAL DATASET:
+<img width="607" height="613" alt="image" src="https://github.com/user-attachments/assets/4ba22427-5244-4677-b348-f1b7c0948201" />
+
+
+#### REGULAR DIFFERENCING:
+<img width="604" height="241" alt="image" src="https://github.com/user-attachments/assets/e6ea8302-ff60-400d-b368-d140731f6eec" />
+
+
+#### SEASONAL ADJUSTMENT:
+<img width="613" height="241" alt="image" src="https://github.com/user-attachments/assets/9983756a-c17b-4fa6-81e2-c0de988b65d2" />
+
+
+#### LOG TRANSFORMATION:
+<img width="619" height="229" alt="image" src="https://github.com/user-attachments/assets/102f192f-70b2-47c6-9553-69fd6b7376b0" />
+
 
 
 ### RESULT:
-Thus the python program for linear and Polynomial Trend Estiamtion has been executed successfully.
+Thus we have created the python code for the conversion of non stationary to stationary data on international airline passenger
+data.
